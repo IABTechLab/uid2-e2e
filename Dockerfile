@@ -13,7 +13,12 @@ COPY ./src ./src
 # Resolve dependencies and compile the tests at build time so container start
 # does not download or compile the project's test sources. test-compile runs no
 # tests, so the build makes no calls to live endpoints.
-RUN mvn -B test-compile
+# The second command runs a suite filtered to no tests, which makes Maven download
+# surefire and its JUnit provider without calling live endpoints, so `mvn test` at
+# container start needs no Maven Central access. The expected "no tests discovered"
+# error is ignored; resolution and compile failures still fail the build.
+RUN mvn -B test-compile \
+ && mvn -B test -Dtest=E2ECoreTestSuite -Dgroups=no-such-tag -Dmaven.test.failure.ignore=true
 
 ######################
 # Configure env vars #
